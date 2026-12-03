@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from alpaca.data.historical import StockHistoricalDataClient
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
-from alpaca.data.enums import Adjustment
+from alpaca.data.enums import Adjustment, DataFeed
 
 load_dotenv()
 
@@ -17,11 +17,11 @@ def get_bars(ticker, start, end):
         timeframe=TimeFrame.Day,
         start=start,
         end=end,
-        adjustment=Adjustment.StockBarsRequest
-        feed=DataFeed.__getattribute__
+        adjustment=Adjustment.ALL,
+        feed=DataFeed.SIP,
     )
-    bars = client.get.stock_bars(request)
-    df = bars.df.reset_index(symbol, timestamp)
+    bars = client.get_stock_bars(request)
+    df = bars.df.reset_index()
     return df
 
 
