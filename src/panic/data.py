@@ -26,7 +26,7 @@ def get_bars(ticker, start, end):
 
 
 if __name__ == "__main__":
-    df = get_bars('AAPL',datetime(2016,1,1), datetime.now())
+    df = get_bars('AAPL',datetime(2016,1,1), datetime(2026,12,1))
     print(df.head())
     print(df.tail())
     print(len(df))
