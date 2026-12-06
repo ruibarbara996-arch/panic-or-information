@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS filings (
     ticker              TEXT NOT NULL,
     accession_number    TEXT NOT NULL,
     filing_date         DATE NOT NULL,
-    accepted_at         TIMESTAMPTZ NOT NULL
+    accepted_at         TIMESTAMPTZ NOT NULL,
     items               TEXT,
     UNIQUE (ticker, accession_number)
-)
+);
