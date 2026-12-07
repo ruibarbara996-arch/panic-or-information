@@ -21,6 +21,5 @@ out = abnormal_returns(df)
 out['market_wide']= market_wide(out['m'])
 shocks = out[(out['z'].abs() >=3) & (~out['market_wide'])]
 
-shocks = out [out['z'].abs()>=3]
 print('days:', len(out), 'shocks:', len(shocks))
-print(shocks[['date', 'r', 'beta', 'z']].sort_values('z').to_string())
+print(shocks[['date', 'r', 'beta', 'abnormal', 'sigma', 'z']].sort_values('z').to_string())

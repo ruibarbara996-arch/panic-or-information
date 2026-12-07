@@ -10,3 +10,10 @@ def abnormal_returns(df, window=60):
     df['sigma'] = df['abnormal'].rolling(window).std().shift(1)
     df['z'] = df ['abnormal']/df['sigma']
     return df
+
+
+
+def market_wide(m , window=60, k=2):
+    mean = m.rolling(window).mean().shift(1)
+    sigma = m.rolling(window).std().shift(1)
+    return ((m-mean)/sigma).abs()>=k
