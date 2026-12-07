@@ -1,12 +1,22 @@
 import numpy as np
 import pandas as pd
 from pytest import approx
-from shocks import abnormal_returns
+from shocks import abnormal_returns, flag_exclusions
+
 
 def test_stock_that_doubles_the_market_has_beta_two_and_no_abnormal():
     m = np.random.default_rng(0).normal(0, 0.01, 200)
-    df = pd.DataFrame({'r': 2 * m, 'm':m})
+    df = pd.DataFrame({'r': 2 * m, 'm': m})
     out = abnormal_returns(df)
-    assert out ['beta'].iloc[-1] == approx(2)
-    assert out ['abnormal'].iloc[-1] == approx(0, abs==1e-9)
+    assert out['beta'].iloc[-1] == approx(2)
+    assert out['abnormal'].iloc[-1] == approx(0, abs=1e-9)
 
+
+def test_flag_exclusions_marks_both_rules():
+    cands = pd.DataFrame({
+        'ticker': ['A', 'B', 'C', 'D'],
+        'date': ['d1', 'd1', 'd2', 'd3'],
+        'market_wide': [False, False, False, True],
+    })
+    out = flag_exclusions(cands, n_tickers=10)
+    assert list(out['excluded_reason']) == ['market_share', 'market_share', None, 'spy_move']

@@ -17,3 +17,12 @@ def market_wide(m , window=60, k=2):
     mean = m.rolling(window).mean().shift(1)
     sigma = m.rolling(window).std().shift(1)
     return ((m-mean)/sigma).abs()>=k
+
+def flag_exclusions(cands, n_tickers, max_share=0.10):
+    cands = cands.copy()
+    per_date = cands.groupby('date')['ticker'].transform('count')
+    too_many = per_date / n_tickers > max_share
+    cands['excluded_reason'] = None
+    cands.loc[too_many, 'excluded_reason'] = 'market_share'
+    cands.loc[cands['market_wide'], 'excluded_reason'] = 'spy_move'
+    return cands

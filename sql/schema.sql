@@ -31,3 +31,22 @@ CREATE TABLE IF NOT EXISTS filings (
     items               TEXT,
     UNIQUE (ticker, accession_number)
 );
+
+CREATE OR REPLACE VIEW returns AS
+SELECT
+    ticker,
+    date,
+    close,
+    LN(close /LAG(close) OVER (PARTITION BY ticker ORDER BY date)) AS log_return
+FROM prices;
+
+CREATE TABLE IF NOT EXISTS shocks (
+    ticker          TEXT NOT NULL,
+    date            DATE NOT NULL,
+    r               DOUBLE PRECISION NOT NULL,
+    beta            DOUBLE PRECISION NOT NULL,
+    abnormal        DOUBLE PRECISION NOT NULL,
+    z               DOUBLE PRECISION NOT NULL,
+    excluded_reason TEXT,
+    PRIMARY KEY (ticker, date )
+);
