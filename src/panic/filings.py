@@ -38,7 +38,7 @@ def load_all_filings(path, min_date='2016-01-01'):
 
 def get_cik_map():
     url='https://www.sec.gov/files/company_tickers.json'
-    data=requests.get(url, headers=HEADERS).json()
+    data=requests.get(url, headers=HEADERS, timeout=30).json()
     return {entry['ticker']: entry['cik_str'] for entry in data.values()}
 
 
@@ -54,7 +54,7 @@ def parse_filings(block, ticker, min_date):
 
 
 def fetch_json(url):
-    response=requests.get(url, headers=HEADERS)
+    response=requests.get(url, headers=HEADERS, timeout=30)
     response.raise_for_status()
     time.sleep(0.2)
     return response.json()

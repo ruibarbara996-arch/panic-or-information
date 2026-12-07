@@ -1,0 +1,4 @@
+{
+    "python.analysis.extraPaths": ["src/panic"],
+    "python.defaultInterpreterPath": ".venv/bin/python"
+}
