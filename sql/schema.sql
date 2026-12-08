@@ -49,5 +49,9 @@ CREATE TABLE IF NOT EXISTS shocks (
     z               DOUBLE PRECISION NOT NULL,
     excluded_reason TEXT,
     info_8k         BOOLEAN,
+    car_1           DOUBLE PRECISION,
+    car_5           DOUBLE PRECISION,
+    car_10          DOUBLE PRECISION,
+    car_20          DOUBLE PRECISION,
     PRIMARY KEY (ticker, date )
 );

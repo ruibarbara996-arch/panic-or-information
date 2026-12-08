@@ -2,6 +2,7 @@ import pandas as pd
 from shocks import abnormal_returns, market_wide, flag_exclusions
 from db import get_connection
 from labels import label_8k
+from shocks import abnormal_returns, market_wide, flag_exclusions, forward_car
 
 
 def load_returns(ticker):
@@ -19,16 +20,18 @@ def load_returns(ticker):
 def find_candidates(ticker, spy, threshold=3):
     df = load_returns(ticker).merge(spy, on='date')
     out = abnormal_returns(df)
+    out = out.join(forward_car(out['abnormal']))
     out['market_wide'] = market_wide(out['m'])
     out['ticker'] = ticker
     return out[out['z'].abs() >= threshold]
 
 def save_shocks(df):
-    cols = ['ticker', 'date','r', 'beta', 'abnormal', 'z', 'excluded_reason','info_8k']
+    cols = ['ticker', 'date','r', 'beta', 'abnormal', 'z', 'excluded_reason',
+            'info_8k', 'car_1', 'car_5', 'car_10', 'car_20']
+    data=df[cols].astype(object).where(df[cols].notna(), None)
     rows = [tuple(x) for x in df[cols].itertuples(index=False, name=None)]
-    sql = """ INSERT INTO shocks
-    (ticker, date, r, beta, abnormal, z, excluded_reason, info_8k)
-    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)"""
+    placeholders = ', '.join(['%s']*len(cols))
+    sql = f'INSERT INTO shocks ({", ".join(cols)}) VALUES ({placeholders})'
     with get_connection() as conn:
         conn.execute('TRUNCATE shocks')
         conn.cursor().executemany(sql, rows)
