@@ -48,5 +48,6 @@ CREATE TABLE IF NOT EXISTS shocks (
     abnormal        DOUBLE PRECISION NOT NULL,
     z               DOUBLE PRECISION NOT NULL,
     excluded_reason TEXT,
+    info_8k         BOOLEAN,
     PRIMARY KEY (ticker, date )
 );

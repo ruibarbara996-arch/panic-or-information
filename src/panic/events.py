@@ -1,6 +1,7 @@
 import pandas as pd
 from shocks import abnormal_returns, market_wide, flag_exclusions
 from db import get_connection
+from labels import label_8k
 
 
 def load_returns(ticker):
@@ -23,15 +24,28 @@ def find_candidates(ticker, spy, threshold=3):
     return out[out['z'].abs() >= threshold]
 
 def save_shocks(df):
-    cols = ['ticker', 'date','r', 'beta', 'abnormal', 'z', 'excluded_reason']
+    cols = ['ticker', 'date','r', 'beta', 'abnormal', 'z', 'excluded_reason','info_8k']
     rows = [tuple(x) for x in df[cols].itertuples(index=False, name=None)]
     sql = """ INSERT INTO shocks
-    (ticker, date, r, beta, abnormal, z, excluded_reason)
-    VALUES (%s,%s,%s,%s,%s,%s,%s)"""
+    (ticker, date, r, beta, abnormal, z, excluded_reason, info_8k)
+    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)"""
     with get_connection() as conn:
         conn.execute('TRUNCATE shocks')
         conn.cursor().executemany(sql, rows)
     return len(rows)
+
+def load_filings():
+    with get_connection() as conn:
+        rows = conn.execute('SELECT ticker, accepted_at, items FROM filings').fetchall()
+        df = pd.DataFrame(rows, columns=['ticker', 'accepted_at','items'])
+        df['accepted_at'] = pd.to_datetime(df['accepted_at'], utc=True)
+        return df
+
+def load_trading_days():
+    with get_connection() as conn:
+        rows = conn.execute("SELECT date FROM prices WHERE ticker = 'SPY' ORDER BY date").fetchall()
+    return [r[0] for r in rows]
+
 
 
 if __name__ == '__main__':
@@ -40,6 +54,7 @@ if __name__ == '__main__':
     tickers = [t for t in tickers if t not in ('SPY', 'GOOGL')]
     cands = pd.concat([find_candidates(t, spy) for t in tickers])
     flagged = flag_exclusions(cands, n_tickers=len(tickers))
+    labelled = label_8k(flagged, load_filings(), load_trading_days())
     print('candidates:', len(flagged))
     print(flagged['excluded_reason'].fillna('kept').value_counts())
-    print('saved:', save_shocks(flagged))
+    print('saved:', save_shocks(labelled))
