@@ -22,6 +22,17 @@ def find_candidates(ticker, spy, threshold=3):
     out['ticker'] = ticker
     return out[out['z'].abs() >= threshold]
 
+def save_shocks(df):
+    cols = ['ticker', 'date','r', 'beta', 'abnormal', 'z', 'excluded_reason']
+    rows = [tuple(x) for x in df[cols].itertuples(index=False, name=None)]
+    sql = """ INSERT INTO shocks
+    (ticker, date, r, beta, abnormal, z, excluded_reason)
+    VALUES (%s,%s,%s,%s,%s,%s,%s)"""
+    with get_connection() as conn:
+        conn.execute('TRUNCATE shocks')
+        conn.cursor().executemany(sql, rows)
+    return len(rows)
+
 
 if __name__ == '__main__':
     spy = load_returns('SPY').rename(columns={'r': 'm'})
@@ -31,3 +42,4 @@ if __name__ == '__main__':
     flagged = flag_exclusions(cands, n_tickers=len(tickers))
     print('candidates:', len(flagged))
     print(flagged['excluded_reason'].fillna('kept').value_counts())
+    print('saved:', save_shocks(flagged))
