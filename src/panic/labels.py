@@ -18,3 +18,20 @@ def is_informative(items):
         return False
     found ={i.strip() for i in items.split(',')}
     return bool(found-ROUTINE_ITEMS)
+
+def label_8k(shocks, filings, trading_days):
+    informative = filings[filings['items'].apply(is_informative)]
+    days = informative['accepted_at'].apply(lambda t: event_day(t, trading_days))
+    hits = set(zip(informative['ticker'],days))
+    first = filings.groupby('ticker')['accepted_at'].min().dt.date
+    
+
+    def label(ticker, day):
+        if ticker not in first or day <first[ticker]:
+            return None
+        return (ticker, day) in hits
+
+    out = shocks.copy()
+    out['info_8k'] = [label(t,d) for t, d in zip(out['ticker'], out['date'])]
+
+    return out

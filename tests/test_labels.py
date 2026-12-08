@@ -1,5 +1,7 @@
 from datetime import date, datetime, timezone
-from labels import event_day, is_informative
+from labels import event_day, is_informative, label_8k
+import pandas as pd
+
 
 
 DAYS=[date(2018, 7, 30), date(2018, 7, 31), date(2018, 8, 1), date(2018, 8, 2), date(2018, 8, 6)]
@@ -27,3 +29,17 @@ def test_is_informative():
     assert is_informative('5.02') is True
     assert is_informative('') is False
     assert is_informative(None) is False
+
+def test_label_8k():
+    filings = pd.DataFrame({
+        'ticker': ['A','B'],
+        'accepted_at': pd.to_datetime(['2018-07-31 20:30', '2018-08-02 15:00']).tz_localize('UTC'),
+        'items': ['2.02,9.01','9.01']
+    })
+    shocks=pd.DataFrame({
+        'ticker': ['A', 'A', 'B', 'B'],
+        'date': [date(2018, 8, 1), date(2018, 8, 2), date(2018, 8, 1), date(2018, 8, 2)],
+    })
+
+    out = label_8k(shocks,filings, DAYS)
+    assert list(out['info_8k']) == [True, False, None, False]
