@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from pytest import approx
-from shocks import abnormal_returns, flag_exclusions
+from shocks import abnormal_returns, flag_exclusions, forward_car 
 
 
 def test_stock_that_doubles_the_market_has_beta_two_and_no_abnormal():
@@ -20,3 +20,9 @@ def test_flag_exclusions_marks_both_rules():
     })
     out = flag_exclusions(cands, n_tickers=10)
     assert list(out['excluded_reason']) == ['market_share', 'market_share', None, 'spy_move']
+
+def test_forward_car():
+    out = forward_car(pd.Series([0.0,1.0,2.0,3.0,4.0]), horizons=(1,2))
+    assert out['car_1'].iloc[0]==1.0
+    assert out['car_2'].iloc[1]==5.0
+    assert pd.isna(out['car_2'].iloc[3])

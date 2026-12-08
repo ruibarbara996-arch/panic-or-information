@@ -26,3 +26,13 @@ def flag_exclusions(cands, n_tickers, max_share=0.10):
     cands.loc[too_many, 'excluded_reason'] = 'market_share'
     cands.loc[cands['market_wide'], 'excluded_reason'] = 'spy_move'
     return cands
+
+#cumulative abnormal return (CAR)
+
+def forward_car(abnormal, horizons =(1,5,10,20)):
+    """car_N at day t= su of abnormal returns on days t+1 ...t+N."""
+    out = pd.DataFrame(index=abnormal.index)
+    for n in horizons:
+        out[f'car_{n}']= abnormal.rolling(n).sum().shift(-n)
+    return out
+
