@@ -10,3 +10,11 @@ def event_day(accepted_at, trading_days):
     else:
         i = bisect_left(trading_days, day)
     return trading_days[i] if i < len(trading_days) else None
+
+ROUTINE_ITEMS = {'9.01','5.07','5.03'}
+
+def is_informative(items):
+    if not items:
+        return False
+    found ={i.strip() for i in items.split(',')}
+    return bool(found-ROUTINE_ITEMS)

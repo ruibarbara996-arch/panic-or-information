@@ -1,5 +1,6 @@
 from datetime import date, datetime, timezone
-from labels import event_day
+from labels import event_day, is_informative
+
 
 DAYS=[date(2018, 7, 30), date(2018, 7, 31), date(2018, 8, 1), date(2018, 8, 2), date(2018, 8, 6)]
 
@@ -18,3 +19,11 @@ def test_weekend_goes_to_next_trading_day():
 def test_sunday_goes_to_next_trading_day():
     accepted = datetime(2018,8,5,15,0, tzinfo=timezone.utc)
     assert event_day(accepted, DAYS) == date(2018,8,6)
+
+def test_is_informative():
+    assert is_informative('2.02,9.01') is True
+    assert is_informative('9.01') is False
+    assert is_informative('5.07,9.01') is False
+    assert is_informative('5.02') is True
+    assert is_informative('') is False
+    assert is_informative(None) is False
