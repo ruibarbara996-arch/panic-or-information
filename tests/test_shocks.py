@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from pytest import approx
-from shocks import abnormal_returns, flag_exclusions, forward_car, max_reversal
+from shocks import abnormal_returns, flag_exclusions, forward_car, max_reversal, excursions
 
 
 def test_stock_that_doubles_the_market_has_beta_two_and_no_abnormal():
@@ -34,3 +34,14 @@ def test_max_reversal():
     assert result[1]==approx(-1.0)
     assert pd.isna(result[2])
     assert pd.isna(result[3])
+
+def test_excursions():
+    abnormal= pd.Series([-4.0,1.0,1.0,5.0])
+    result = excursions(abnormal, window=2)
+    assert result['up'][0]== approx(2.0)
+    assert result['up'][1]== approx(6.0)
+    assert result['down'][0]==approx(-1.0)
+    assert result['down'][1]==approx(-1.0)
+    assert pd.isna(result['up'][2])
+    assert pd.isna(result['down'][3])
+    

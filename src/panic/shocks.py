@@ -44,3 +44,10 @@ def max_reversal(abnormal, window=10):
     paths = pd.concat([abnormal.rolling(h).sum().shift(-h) for h in range(1, window+1)], axis=1)
     signed = paths.mul(-np.sign(abnormal), axis=0)
     return signed.max(axis=1, skipna=False)
+
+def excursions(abnormal, window=10):
+    """largest rise ('up') and largest fall ('down', as a positive number) of the cumulative
+    abnormal return within 'window' days after each day. NaN if the full window isn't available."""
+    paths = pd.concat([abnormal.rolling(h).sum().shift(-h) for h in range(1, window+1)], axis=1)
+    return pd.DataFrame({'up': paths.max(axis=1, skipna=False),
+                         'down': (-paths).max(axis=1, skipna=False)})
