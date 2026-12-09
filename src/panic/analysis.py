@@ -32,4 +32,7 @@ if __name__=='__main__':
     t = df.loc[df['info_8k'], 'reverted'].astype(float)
     print('share reverted: no 8-k', round(f.mean(), 3), '8-K', round(t.mean(),3))
     print(stats.ttest_ind(f,t,equal_var=False))
-    
+
+    df['size_bucket']= pd.cut(df['abs_z'], bins=[3,4,5,7,np.inf], right=False)
+    by_size = df.groupby(['size_bucket','info_8k'], observed=True)['reverted'].agg(['count','mean'])
+    print(by_size.round(3).unstack('info_8k'))
