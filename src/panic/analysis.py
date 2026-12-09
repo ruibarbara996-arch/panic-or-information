@@ -77,14 +77,41 @@ def plot_by_size(df, path):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
 
+def add_baseline(df, share, up_sorted, down_sorted):
+    from baseline import chance_of_reverting
+    df = df.copy()
+    df['chance']= chance_of_reverting(share*df['abs_z'].to_numpy(), up_sorted, down_sorted)
+    df['excess']= df['reverted'].astype(float)-df['chance']
+    return df
+
+def bootstrap_excess(df, n_boot=2000, seed=0):
+    """Mean excess (actual minus chance) for each griup, resampling whole dates. Column 0 =no 8-K, 1 = 8-K."""
+    dates = df['date'].unique()
+    position = pd.Series(range(len(dates)), index=dates)
+    d = df['date'].map(position).to_numpy()
+    g = df['info_8k'].astype(int).to_numpy()
+    total = np.zeros((len(dates),2))
+    count = np.zeros((len(dates),2))
+    np.add.at(total, (d,g), df['excess'].to_numpy())
+    np.add.at(count,(d,g),1)
+    rng = np.random.default_rng(seed)
+    draws = np.empty((n_boot,2)) 
+    for i in range(n_boot):
+        pick = rng.integers(0, len(dates), len(dates))
+        draws[i]= total[pick].sum(axis=0)/ count[pick].sum(axis=0)
+    return total.sum(axis=0)/ count.sum(axis=0), draws
+
+
 if __name__=='__main__':
+    from baseline import ordinary_pool
+
     for share in [0.25, .50, 0.75]:
         df=load_study(share)
         gap, gaps = bootstrap_gap(df)
         low, high = np.percentile(gaps, [2.5, 97.5])
         f = df.loc[~df['info_8k'], 'reverted'].mean()
         t = df.loc[df['info_8k'], 'reverted'].mean()
-        print(f'recovery{share:.0%}: no 8-K {f:.1%}, 8-K {t:.1%}'
+        print(f'recovery{share:.0%}: no 8-K {f:.1%}, 8-K {t:.1%},'
               f'size-ajusted gap {gap*100:.1f} pts, 95% interval {low*100:.1f} to {high*100:.1f}')
 
 
@@ -92,3 +119,19 @@ if __name__=='__main__':
     os.makedirs('results', exist_ok=True)
     plot_by_size(load_study(), 'results/reverted_by_size.png')
     print('chart saved')
+
+    pools = {
+        'ordinary days (|z| < 2)': ordinary_pool(),
+        'near-shock days (2 <= |z| < 3)': ordinary_pool(z_min=2.0, z_max=3.0),
+    }
+    for pool_name, (up_sorted, down_sorted) in pools.items():
+            print(pool_name, '- days in the pool:', len(up_sorted))
+    for share in [0.25, 0.50, 0.75]:
+            df = add_baseline(load_study(share), share, up_sorted, down_sorted)
+            point, draws = bootstrap_excess(df)
+            low, high = np.percentile(draws, [2.5, 97.5], axis=0)
+            for i, name in enumerate(['no 8-K', '8-K']):
+                group = df[df['info_8k'] == bool(i)]
+                print(f'  recovery {share:.0%}, {name}: actual {group["reverted"].mean():.1%}, '
+                      f'chance {group["chance"].mean():.1%}, excess {point[i] * 100:.1f} pts '
+                      f'(95% interval {low[i] * 100:.1f} to {high[i] * 100:.1f})')

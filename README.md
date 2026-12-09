@@ -37,3 +37,9 @@ The gap is robust to the recovery threshold: 7.2 points at 25%, 8.0 at 50% and 7
 
 ![Share of shocks that reverted, by size and 8-K status](results/reverted_by_size.png)
 At every shock size, shocks without an informative same-day 8-K were more likely to recover at least a quarter of their move within 10 days than shocks with one (about 7 percentage points, 95% interval 3 to 11). Both kinds often touched that level and on average neither had moved back by day 10, so this is a difference in degree, not reversal versus no reversal.
+
+### Baseline: is reversal above chance?
+
+For each shock we asked how often an ordinary 10-day path reaches the same recovery bar (231,488 ordinary days with |z| < 2 and no market-wide move, measured in units of that day's sigma), then compared. At the 25% bar, shocks without an informative 8-K reverted 64.4% against 58.4% expected by chance (excess 6.0 points, 95% interval 3.6 to 8.5); shocks with an informative 8-K reverted 52.7% against 50.2% (excess 2.5 points, interval 0.1 to 5.0). The excess for no-8-K shocks grows with the bar (8.9 points at 50%, 10.1 at 75%); for 8-K shocks it stays at 2 to 3 points.
+
+Caveat: volatility is higher after a shock than on ordinary days, so chance is probably understated and the excess overstated. The intervals reflect sampling only.
