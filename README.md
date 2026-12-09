@@ -33,3 +33,7 @@ Among 3,478 kept shocks (|z| >= 3, market-wide days removed, 8-K label known, fu
 Caveats: "no 8-K" is a noisy label for "no information"; there is no baseline from ordinary days yet; average cumulative abnormal returns show continuation, not reversal, in every group.
 
 The gap is robust to the recovery threshold: 7.2 points at 25%, 8.0 at 50% and 7.4 at 75% (all intervals above zero). These are the same price paths checked three ways, not independent confirmations.
+
+
+![Share of shocks that reverted, by size and 8-K status](results/reverted_by_size.png)
+At every shock size, shocks without an informative same-day 8-K were more likely to recover at least a quarter of their move within 10 days than shocks with one (about 7 percentage points, 95% interval 3 to 11). Both kinds often touched that level and on average neither had moved back by day 10, so this is a difference in degree, not reversal versus no reversal.
