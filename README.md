@@ -16,3 +16,12 @@ news only from 29 April 2026, GOOGL excluded in favour of GOOG, five tickers wit
 - **Reverted:** at least 25% of the shock's cumulative abnormal log return is recovered within 10 trading days.
 
 - **Information (8-K label):** an 8-K whose event day (after-close filings count for the next trading day) is the shock day, and which has at least one item that is not routine. Routine items: 9.01 (exhibits only), 5.07 (shareholder vote results), 5.03 (bylaw amendments). Sensitivity checks later: a window of ±1 trading day, and a stricter list of items.
+
+46% of the 3,485 labellable shocks (3,539 kept) have a same-day informative 8-K; 54% do not. 54 shocks fall before their ticker's 8-K coverage starts.
+
+	drops	spikes
+no 8-K (f)	66.2%	61.9%
+8-K (t)	49.9%	55.4%
+
+- **Primary question:** is the share of reverted shocks (see "Reverted" above) different between shocks with an informative 8-K (`info_8k = true`) and without (`false`)? All kept shocks pooled, drops and spikes together. Everything else (drops vs spikes, 1/5/10/20-day averages) is secondary.
+- **Limit of the t-test:** it treats every shock as independent, but they are not. Shocks cluster on the same dates and in the same stocks, so the t-test looks more confident than it should. The bootstrap by date (Task 2.7, next step) corrects this, so the t-test p-value is not final.
