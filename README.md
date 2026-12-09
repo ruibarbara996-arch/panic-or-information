@@ -43,3 +43,21 @@ At every shock size, shocks without an informative same-day 8-K were more likely
 For each shock we asked how often an ordinary 10-day path reaches the same recovery bar (231,488 ordinary days with |z| < 2 and no market-wide move, measured in units of that day's sigma), then compared. At the 25% bar, shocks without an informative 8-K reverted 64.4% against 58.4% expected by chance (excess 6.0 points, 95% interval 3.6 to 8.5); shocks with an informative 8-K reverted 52.7% against 50.2% (excess 2.5 points, interval 0.1 to 5.0). The excess for no-8-K shocks grows with the bar (8.9 points at 50%, 10.1 at 75%); for 8-K shocks it stays at 2 to 3 points.
 
 Caveat: volatility is higher after a shock than on ordinary days, so chance is probably understated and the excess overstated. The intervals reflect sampling only.
+
+**Harsher baseline.** Using near-shock days (2 <= |z| < 3, 8,616 days, higher volatility) as the baseline, the excess for no-8-K shocks falls to 2.5 points at the 25% bar (95% interval 0.0 to 4.9), 3.1 at 50% (0.7 to 5.7) and 4.3 at 75% (1.9 to 6.7); for 8-K shocks it is slightly negative (-2.0, -2.5, -2.2). Reading: the true chance level lies between the two baselines. The difference between the two groups is robust; the claim that no-8-K shocks revert more than chance is modest and depends on the baseline, and is clearest at larger recoveries.
+
+### Average reversal after a shock (percentage points, positive = price moved back)
+
+| group | n | 1 day | 5 days | 10 days | 20 days |
+|---|---|---|---|---|---|
+| no 8-K, drop | 1,083 | -0.20 | -0.34 | -0.13 | -0.16 |
+| no 8-K, spike | 781 | -0.13 | -0.19 | -0.13 | -0.27 |
+| 8-K, drop | 782 | -0.20 | -0.35 | -0.35 | -0.48 |
+| 8-K, spike | 826 | -0.07 | -0.18 | -0.22 | -0.34 |
+
+On average there is continuation, not reversal, in every group; the reversal result above is about how often a recovery level is touched, not where the price ends.
+
+### Deviations and limits
+
+- Beta uses a 60-day window (the roadmap suggests 250). It is noisy (AAPL ranged from 0.24 to 1.7); a 120-day window is a planned sensitivity check.
+- The news label is not attached to shocks: the Alpaca news archive starts 2026-04-29, so almost no shocks could use it. The 8-K label is the main label.
