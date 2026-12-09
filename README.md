@@ -25,3 +25,9 @@ no 8-K (f)	66.2%	61.9%
 
 - **Primary question:** is the share of reverted shocks (see "Reverted" above) different between shocks with an informative 8-K (`info_8k = true`) and without (`false`)? All kept shocks pooled, drops and spikes together. Everything else (drops vs spikes, 1/5/10/20-day averages) is secondary.
 - **Limit of the t-test:** it treats every shock as independent, but they are not. Shocks cluster on the same dates and in the same stocks, so the t-test looks more confident than it should. The bootstrap by date (Task 2.7, next step) corrects this, so the t-test p-value is not final.
+
+## Results so far (primary question)
+
+Among 3,478 kept shocks (|z| >= 3, market-wide days removed, 8-K label known, full 10-day window), 64.4% of shocks without an informative same-day 8-K reverted (25% of the shock recovered within 10 trading days), against 52.7% with one. 8-K shocks are larger (average |z| about 5.6 vs 3.9), and larger shocks revert less, so the fair comparison is within size buckets: the size-adjusted gap is 7.2 percentage points (95% interval 3.4 to 10.9, resampling whole dates).
+
+Caveats: "no 8-K" is a noisy label for "no information"; there is no baseline from ordinary days yet; average cumulative abnormal returns show continuation, not reversal, in every group.

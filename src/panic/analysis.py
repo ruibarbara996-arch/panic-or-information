@@ -4,20 +4,20 @@ from db import get_connection
 
 BINS = [3,4,5,7, np.inf]
 
-def load_study():
+def load_study(share=0.25):
     sql ="""
         SELECT ticker, date, z, abnormal, car_10, max_rev_10, info_8k
         FROM shocks
         WHERE excluded_reason IS NULL AND info_8k IS NOT NULL AND max_rev_10 IS NOT NULL
-        ORDER BY date, ticker
-"""
+        ORDER BY date, ticker"""
+    
     with get_connection()as conn:
         rows= conn.execute(sql).fetchall()
     df = pd.DataFrame(rows, columns=['ticker', 'date', 'z','abnormal','car_10','max_rev_10','info_8k'])
     df['info_8k']=df['info_8k'].astype(bool)
     df['direction']=np.where(df['z']<0, 'drop','spike')
     df['abs_z']=df['z'].abs()
-    df['reverted']=df['max_rev_10']>= 0.25 * df['abnormal'].abs()
+    df['reverted']=df['max_rev_10']>= share * df['abnormal'].abs()
     df['rev_10']= -np.sign(df['z'])*df['car_10']
     df['size_bucket']= pd.cut(df['abs_z'], bins=BINS, right=False)
     df['bucket'] =df['size_bucket'].cat.codes
@@ -51,14 +51,11 @@ def bootstrap_gap(df, n_boot=2000, seed=0):
 
 
 if __name__=='__main__':
-    df=load_study()
-    print('shocks:', len(df), ' distinct dates:', df['date'].nunique())
-
-    by_size =df.groupby(['size_bucket', 'info_8k'], observed=True)['reverted'].agg(['count','mean'])
-    print(by_size.round(3).unstack('info_8k'))
-
-    gap, gaps = bootstrap_gap(df)
-    low, high = np.percentile(gaps,[2.5, 97.5])
-    print('size-adjusted gap(no 8-K minus 8-k), points:', round(gap*100,1))
-    print('95% interval, resampling dates:', round(low*100,1), 'to', round(high*100,1))
-    print('share of resamples with gap <= 0', round((gaps<=0).mean(),4))
+    for share in [0.25, .50, 0.75]:
+        df=load_study(share)
+        gap, gaps = bootstrap_gap(df)
+        low, high = np.percentile(gaps, [2.5, 97.5])
+        f = df.loc[~df['info_8k'], 'reverted'].mean()
+        t = df.loc[df['info_8k'], 'reverted'].mean()
+        print(f'recovery{share:.0%}: no 8-K {f:.1%}, 8-K {t:.1%}'
+              f'size-ajusted gap {gap*100:.1f} pts, 95% interval {low*100:.1f} to {high*100:.1f}')
