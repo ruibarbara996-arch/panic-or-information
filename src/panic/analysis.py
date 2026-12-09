@@ -50,6 +50,33 @@ def bootstrap_gap(df, n_boot=2000, seed=0):
     return gap_from_totals(n.sum(axis=0), k.sum(axis=0)), gaps
 
 
+def plot_by_size(df, path):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    table= df.groupby(['size_bucket', 'info_8k'], observed=True)['reverted'].agg(['count', 'mean']).unstack('info_8k')
+    mean_f, mean_t = table[('mean', False)]*100, table[('mean', True)]*100
+    n_f, n_t = table[('count', False)], table[('count', True)]
+
+    labels = ['3 to 4', '4 to 5', '5 to 7', '7 or more']
+    x = np.arange(len(labels))
+    width = 0.38
+    fig, ax = plt.subplots(figsize=(8,5))
+    bars_f = ax.bar(x-width/2, mean_f, width, label='non informative 8-K')
+    bars_t = ax.bar(x+width/2, mean_t, width, label='informative 8-k')
+    for bars, counts in [(bars_f, n_f), (bars_t, n_t)]:
+        for bar, n in zip(bars, counts):
+            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height()+1, f'n={n}', ha='center', fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_xlabel('shock size (standard deviation)')
+    ax.set_ylabel('% of shocks that reverted (25% recovered within 10 days)')
+    ax.set_title('Share of stocks that reverted, by size and 8-K status')
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+
 if __name__=='__main__':
     for share in [0.25, .50, 0.75]:
         df=load_study(share)
@@ -59,3 +86,9 @@ if __name__=='__main__':
         t = df.loc[df['info_8k'], 'reverted'].mean()
         print(f'recovery{share:.0%}: no 8-K {f:.1%}, 8-K {t:.1%}'
               f'size-ajusted gap {gap*100:.1f} pts, 95% interval {low*100:.1f} to {high*100:.1f}')
+
+
+    import os
+    os.makedirs('results', exist_ok=True)
+    plot_by_size(load_study(), 'results/reverted_by_size.png')
+    print('chart saved')
