@@ -61,3 +61,5 @@ On average there is continuation, not reversal, in every group; the reversal res
 
 - Beta uses a 60-day window (the roadmap suggests 250). It is noisy (AAPL ranged from 0.24 to 1.7); a 120-day window is a planned sensitivity check.
 - The news label is not attached to shocks: the Alpaca news archive starts 2026-04-29, so almost no shocks could use it. The 8-K label is the main label.
+
+**March 2020.** Between 2020-02-20 and 2020-04-30 the |z| >= 3 rule produced 406 candidate shocks. 361 (89%) were removed as market-wide (270 because SPY itself moved by more than 2 standard deviations, 91 because more than 10% of the 100 stocks were shocked on the same day) and 45 were kept.
