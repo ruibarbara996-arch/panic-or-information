@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 
 def abnormal_returns(df, window=60):
     """df has columns r (stock log return and m (SPY log return), sorted by date)"""
@@ -36,3 +37,10 @@ def forward_car(abnormal, horizons =(1,5,10,20)):
         out[f'car_{n}']= abnormal.rolling(n).sum().shift(-n)
     return out
 
+
+def max_reversal(abnormal, window=10):
+    """Best reversal reached within 'window' days after each day.
+    NaN if full window isn't available."""
+    paths = pd.concat([abnormal.rolling(h).sum().shift(-h) for h in range(1, window+1)], axis=1)
+    signed = paths.mul(-np.sign(abnormal), axis=0)
+    return signed.max(axis=1, skipna=False)
