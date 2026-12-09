@@ -53,5 +53,6 @@ CREATE TABLE IF NOT EXISTS shocks (
     car_5           DOUBLE PRECISION,
     car_10          DOUBLE PRECISION,
     car_20          DOUBLE PRECISION,
+    max_rev_10      DOUBLE PRECISION,
     PRIMARY KEY (ticker, date )
 );
