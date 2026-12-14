@@ -56,3 +56,23 @@ CREATE TABLE IF NOT EXISTS shocks (
     max_rev_10      DOUBLE PRECISION,
     PRIMARY KEY (ticker, date )
 );
+
+CREATE TABLE IF NOT EXISTS forward_log (
+    model_version TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    date DATE NOT NULL,
+    abnormal DOUBLE PRECISION NOT NULL,
+    z DOUBLE PRECISION NOT NULL,
+    info_8k BOOLEAN NOT NULL,
+    item_type TEXT NOT NULL,
+    rel_volume DOUBLE PRECISION,
+    prior DOUBLE PRECISION,
+    posterior DOUBLE PRECISION NOT NULL,
+    score_full DOUBLE PRECISION NOT NULL,
+    score_size DOUBLE PRECISION NOT NULL,
+    scored_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    max_rev_10 DOUBLE PRECISION,
+    reverted BOOLEAN,
+    outcome_filled_at TIMESTAMPTZ,
+    PRIMARY KEY (model_version, ticker, date)
+);

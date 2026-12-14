@@ -39,17 +39,22 @@ def item_types(filings, trading_days):
     return informative.groupby(['ticker', 'date'])['earnings'].any().reset_index()
 
 
-def build_features(share=0.25):
-    df = load_study(share)
+def add_features(df):
+    """Add the model's inputs to any table of shocks (needs ticker, date, abnormal, z, info_8k)."""
     prices = load_prices()
     df = df.merge(volume_features(prices), on=['ticker', 'date'], how='left')
     df = df.merge(spy_returns(prices), on='date', how='left')
     df = df.merge(item_types(load_filings(), load_trading_days()), on=['ticker', 'date'], how='left')
     has_8k = df['info_8k'].astype(bool)
     df['item_type'] = np.where(has_8k, np.where(df['earnings'] == True, 'earnings', 'other'), 'none')
+    df['abs_z'] = df['z'].abs()
     df['sigma'] = (df['abnormal'] / df['z']).abs()
     df['is_drop'] = df['abnormal'] < 0
     return df
+
+
+def build_features(share=0.25):
+    return add_features(load_study(share))
 
 
 def size_adjusted_gap(df, flag, n_boot=2000, seed=0):

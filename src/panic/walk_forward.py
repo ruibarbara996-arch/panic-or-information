@@ -14,18 +14,24 @@ FULL = ['log_abs_z', 'is_drop', 'log_rel_volume', 'spy_ret', 'log_sigma', 'is_ea
 SIZE_ONLY = ['log_abs_z']
 EMBARGO_DAYS = 14
 
-
-def prepare(share=0.25):
-    """Shocks with the posterior and numeric model inputs. Target y = reverted."""
-    df = build_features(share)
-    rate = ordinary_8k_rate(load_filings(), load_trading_days())
-    df = add_posterior(df, rate)
+def add_model_columns(df):
+    """Turn features into the numeric columns the models use."""
+    df = df.copy()
     df['log_abs_z'] = np.log(df['abs_z'])
     df['log_rel_volume'] = np.log(df['rel_volume'])
     df['log_sigma'] = np.log(df['sigma'])
     df['is_drop'] = df['is_drop'].astype(float)
     df['is_earnings'] = (df['item_type'] == 'earnings').astype(float)
     df['is_other_8k'] = (df['item_type'] == 'other').astype(float)
+    return df
+
+
+def prepare(share=0.25):
+    """Shocks with the posterior and numeric model inputs. Target y = reverted."""
+    df = build_features(share)
+    rate = ordinary_8k_rate(load_filings(), load_trading_days())
+    df = add_posterior(df, rate)
+    df = add_model_columns(df)
     df['y'] = df['reverted'].astype(int)
     df['year'] = df['date'].map(lambda d: d.year)
     return df.reset_index(drop=True)
