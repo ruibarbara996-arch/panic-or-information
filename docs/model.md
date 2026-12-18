@@ -52,3 +52,22 @@ The finding that no-8-K shocks revert more than 8-K shocks was already seen in t
 - Two types only; real shocks are mixtures.
 - The 8-K flag is a noisy proxy for information (news can arrive through other channels).
 - Parameters are assumptions, not estimates; Task 3.2 replaces them with values estimated from the past only, at each date.
+
+## 7. Walk-forward result (written before the forward log starts)
+
+Tested on 2,973 shocks from 2018 to 2026; each year was scored by a model trained only on earlier years, with a 14-day gap.
+
+| Scorer | Pooled AUC (95% interval) |
+|---|---|
+| Always guess "reverted" | 0.500 |
+| Bayes posterior | 0.559 (0.536 to 0.580) |
+| Size only | 0.576 (0.555 to 0.596) |
+| Full logistic regression | 0.592 (0.570 to 0.614) |
+
+- The full model beats the posterior by 0.034 (0.014 to 0.056) and beats size alone by 0.016 (0.001 to 0.031).
+- The posterior does not beat size alone (-0.017, interval -0.042 to 0.007).
+- Predictions P1 (volume) and P2 (earnings item) were not supported: gaps of 0.0 and -1.2 points, intervals including zero.
+- 90% of the shocks with an 8-K are earnings releases, so the "information" group is mostly earnings.
+- Verdict: a weak ranking signal, mostly explained by shock size. Not evidence of a trading edge.
+
+Forward rule, fixed now: from the freeze (model v1, tagged `model-v1`), the log records each new shock with both frozen models' scores and, after 10 trading days, the outcome. The full model counts as useful only if, once at least 300 shocks have completed, its AUC minus the size-only AUC has a date-bootstrap 95% interval above zero. Before that, the log is a record, not evidence. At about 320 shocks a year, that takes roughly a year.

@@ -26,11 +26,15 @@ def load_study(share=0.25):
 def gap_from_totals(n,k):
     """n, k: arrays of shape (buckets, 2). Column 0 = no 8-k, column 1 = 8-K.
     n = number of shocks, k = number that reverted. Returns the gap in share reverted 
-    (no 8-K minus 8-K), averaged over size buckets and weighted by bucket size."""
-    share =k/n
-    gap = share[:,0] - share[:,1]
-    weights =n.sum(axis=1)
-    return (gap*weights).sum()/weights.sum()
+    (no 8-K minus 8-K), averaged over size buckets and weighted by bucket size.
+    Buckets where one group is empty are skipped."""
+    with np.errstate(divide='ignore', invalid='ignore'):
+         share = k/n
+    gap=share[:,0]-share[:,1]    
+    weights = n.sum(axis=1)
+    valid= ~np.isnan(gap)
+    return (gap[valid]*weights[valid]).sum()/weights[valid].sum()
+
 
 def bootstrap_gap(df, n_boot=2000, seed=0):
     dates= df['date'].unique()
